@@ -5,6 +5,7 @@ import {
   Query,
   StreamableFile,
 } from '@nestjs/common';
+import { ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Admin } from '../auth/roles.guard';
 import { ReportesPdfService } from './reportes-pdf.service';
 import { ReportesService } from './reportes.service';
@@ -18,12 +19,13 @@ function leerDias(dias?: string): number {
   return n;
 }
 
+@ApiTags('Reportes')
 @Controller('reportes')
 export class ReportesController {
   constructor(
     private readonly reportesService: ReportesService,
     private readonly reportesPdfService: ReportesPdfService,
-  ) { }
+  ) {}
 
   @Admin()
   @Get('resumen')
@@ -34,6 +36,8 @@ export class ReportesController {
   // GET /reportes/pdf?dias=30 -> descarga "reporte-ganancias-AAAA-MM-DD.pdf"
   @Admin()
   @Get('pdf')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({ description: 'Archivo PDF del reporte de ganancias' })
   async pdf(@Query('dias') dias?: string) {
     const archivo = await this.reportesPdfService.generar(leerDias(dias));
     const hoy = new Date().toLocaleDateString('en-CA', {

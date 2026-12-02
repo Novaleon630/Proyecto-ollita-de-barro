@@ -1,12 +1,14 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
 import { CaptchaService } from './captcha.service';
 import { RecoveryService } from './recovery.service';
-import { JwtAuthGuard, JwtPayload } from './jwt-auth.guard';
+import { Autenticado, JwtPayload } from './jwt-auth.guard';
 import { LoginDto } from './login.dto';
 import { RestablecerPasswordDto, SolicitarCodigoDto } from './recuperacion.dto';
 
+@ApiTags('Autenticación')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -33,7 +35,7 @@ export class AuthController {
     return this.authService.login(dto, ip, navegador);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post('logout')
   logout(@Req() req: Request & { user: JwtPayload }) {
     const { ip, navegador } = this.origen(req);

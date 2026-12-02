@@ -18,6 +18,7 @@ import Recuperar from './pages/Recuperar'
 import Registro from './pages/Registro'
 import Reservas from './pages/Reservas'
 import SobreNosotros from './pages/SobreNosotros'
+import AdminBitacora from './pages/AdminBitacora'
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
                 <Route path="reservas" element={<AdminReservas />} />
                 <Route path="platos" element={<AdminPlatos />} />
                 <Route path="reportes" element={<AdminReportes />} />
+                <Route path="bitacora" element={<AdminBitacora />} />
               </Route>
               <Route path="*" element={<EnConstruccion titulo="Página no encontrada" />} />
             </Route>

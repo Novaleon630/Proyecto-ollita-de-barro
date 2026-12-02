@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/user.entity';
+import { AccessLogController } from './access-log.controller';
 import { AccessLog } from './access-log.entity';
 import { AccessLogService } from './access-log.service';
 import { AuthService } from './auth.service';
@@ -22,8 +23,8 @@ import { RecoveryService } from './recovery.service';
       }),
     }),
   ],
-  controllers: [AuthController],
-    providers: [AuthService, CaptchaService, AccessLogService, MailService, RecoveryService],
+  controllers: [AuthController, AccessLogController],
+  providers: [AuthService, CaptchaService, AccessLogService, MailService, RecoveryService],
   exports: [JwtModule],
 })
-export class AuthModule {}
+export class AuthModule { }

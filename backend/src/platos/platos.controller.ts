@@ -10,6 +10,7 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { Admin } from '../auth/roles.guard';
@@ -17,6 +18,7 @@ import { CreatePlatoDto } from './create-plato.dto';
 import { PlatosService } from './platos.service';
 import { UpdatePlatoDto } from './update-plato.dto';
 
+@ApiTags('Platos (menú)')
 @Controller('platos')
 export class PlatosController {
   constructor(private readonly platosService: PlatosService) {}
@@ -45,6 +47,15 @@ export class PlatosController {
 
   @Admin()
   @Post(':id/foto')
+  // Swagger: muestra un selector de archivo para probar la subida de la foto.
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { foto: { type: 'string', format: 'binary' } },
+      required: ['foto'],
+    },
+  })
   @UseInterceptors(
     FileInterceptor('foto', {
       storage: memoryStorage(),

@@ -9,10 +9,10 @@ import {
   Post,
   Query,
   Req,
-  UseGuards,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { JwtAuthGuard, JwtPayload } from '../auth/jwt-auth.guard';
+import { Autenticado, JwtPayload } from '../auth/jwt-auth.guard';
 import { Admin } from '../auth/roles.guard';
 import { CambiarEstadoDto, CreatePedidoDto, ReportarPagoDto } from './pedido.dto';
 import { EstadoPedido } from './pedido.entity';
@@ -20,23 +20,24 @@ import { PedidosService } from './pedidos.service';
 
 type ReqUsuario = Request & { user: JwtPayload };
 
+@ApiTags('Pedidos')
 @Controller('pedidos')
 export class PedidosController {
   constructor(private readonly pedidosService: PedidosService) {}
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post()
   crear(@Req() req: ReqUsuario, @Body() dto: CreatePedidoDto) {
     return this.pedidosService.crear(req.user.sub, dto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Get('mios')
   mios(@Req() req: ReqUsuario) {
     return this.pedidosService.misPedidos(req.user.sub);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post(':id/reportar-pago')
   reportarPago(
     @Req() req: ReqUsuario,
@@ -46,7 +47,7 @@ export class PedidosController {
     return this.pedidosService.reportarPago(id, req.user.sub, dto.referenciaPago);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post(':id/cancelar')
   cancelar(@Req() req: ReqUsuario, @Param('id', ParseIntPipe) id: number) {
     return this.pedidosService.cancelar(id, req.user.sub);

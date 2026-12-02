@@ -10,10 +10,10 @@ import {
   Post,
   Query,
   Req,
-  UseGuards,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { JwtAuthGuard, JwtPayload } from '../auth/jwt-auth.guard';
+import { Autenticado, JwtPayload } from '../auth/jwt-auth.guard';
 import { Admin } from '../auth/roles.guard';
 import {
   CambiarEstadoReservaDto,
@@ -27,6 +27,7 @@ import { MesasService, ReservasService } from './reservas.service';
 
 type ReqUsuario = Request & { user: JwtPayload };
 
+@ApiTags('Mesas')
 @Controller('mesas')
 export class MesasController {
   constructor(private readonly mesasService: MesasService) {}
@@ -56,6 +57,7 @@ export class MesasController {
   }
 }
 
+@ApiTags('Reservas')
 @Controller('reservas')
 export class ReservasController {
   constructor(private readonly reservasService: ReservasService) {}
@@ -65,19 +67,19 @@ export class ReservasController {
     return this.reservasService.disponibilidad(q.inicio, Number(q.personas));
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post()
   crear(@Req() req: ReqUsuario, @Body() dto: CreateReservaDto) {
     return this.reservasService.crear(req.user.sub, dto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Get('mias')
   mias(@Req() req: ReqUsuario) {
     return this.reservasService.misReservas(req.user.sub);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @Autenticado()
   @Post(':id/cancelar')
   cancelar(@Req() req: ReqUsuario, @Param('id', ParseIntPipe) id: number) {
     return this.reservasService.cancelar(id, req.user.sub);

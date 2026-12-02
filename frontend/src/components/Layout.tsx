@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu as MenuIcon,
   Receipt,
+  ShieldCheck,
   ShoppingCart,
   TrendingUp,
   User,
@@ -45,6 +46,7 @@ const ENLACES_ADMIN: Enlace[] = [
   { ruta: '/admin/reservas', texto: 'Reservas', icono: CalendarCheck },
   { ruta: '/admin/platos', texto: 'Platos', icono: UtensilsCrossed },
   { ruta: '/admin/reportes', texto: 'Reportes', icono: TrendingUp },
+  { ruta: '/admin/bitacora', texto: 'Bitácora', icono: ShieldCheck },
 ]
 
 const ANIO = new Date().getFullYear()
