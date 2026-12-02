@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { TrendingDown, TrendingUp } from 'lucide-react'
+import { FileDown, TrendingDown, TrendingUp } from 'lucide-react'
 import { GraficoBarras, GraficoTorta } from '../components/graficos'
 import { useAuth } from '../context/auth-context'
-import { api, ApiError } from '../lib/api'
-import { formatearBs } from '../lib/formato'
+import { api, ApiError, descargarArchivo } from '../lib/api'
+import { fechaBolivia, formatearBs } from '../lib/formato'
 
 interface Resumen {
   dias: number
@@ -64,6 +64,7 @@ export default function AdminReportes() {
   const [datos, setDatos] = useState<Resumen | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
+  const [descargando, setDescargando] = useState(false)
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -86,13 +87,35 @@ export default function AdminReportes() {
     void cargar()
   }, [cargar])
 
+  // Pide al backend el PDF del período seleccionado (7, 30 o 90 días) y lo descarga.
+  const descargarPdf = async () => {
+    setDescargando(true)
+    setError('')
+    try {
+      await descargarArchivo(
+        `/reportes/pdf?dias=${dias}`,
+        `reporte-ganancias-${fechaBolivia()}.pdf`,
+        t,
+      )
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        await cerrarSesion()
+        navigate('/ingresar', { state: { mensaje: 'Tu sesión venció. Ingresa de nuevo.' } })
+        return
+      }
+      setError(err instanceof ApiError ? err.message : 'No se pudo generar el PDF')
+    } finally {
+      setDescargando(false)
+    }
+  }
+
   const sube = datos !== null && datos.variacion !== null && datos.variacion >= 0
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Reportes y estadísticas</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {PERIODOS.map((p) => (
             <button
               key={p}
@@ -108,6 +131,15 @@ export default function AdminReportes() {
               {p} días
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => void descargarPdf()}
+            disabled={descargando || !datos}
+            className="flex items-center gap-2 rounded-full bg-madera-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-madera-900 disabled:opacity-50"
+          >
+            <FileDown className="h-4 w-4" />
+            {descargando ? 'Generando...' : 'Descargar PDF'}
+          </button>
         </div>
       </div>
       <p className="mt-2 text-sm text-madera-800">
