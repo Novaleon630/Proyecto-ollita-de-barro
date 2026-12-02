@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --color-crema-50: #fdf8f1;
+  --color-crema-100: #f8eddd;
+  --color-crema-200: #efdcc0;
+  --color-barro-500: #b5532f;
+  --color-barro-600: #9a4425;
+  --color-barro-700: #7a351d;
+  --color-madera-800: #4a2f20;
+  --color-madera-900: #2f1d13;
+  --color-maiz-400: #e8b04a;
+  --color-maiz-500: #d9922b;
+}
+
+@layer base {
+  body {
+    @apply bg-crema-50 font-sans text-madera-900 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
