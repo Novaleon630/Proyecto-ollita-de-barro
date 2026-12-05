@@ -1,0 +1,98 @@
+# Disco para las fotos de los platos
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fotos-platos
+  namespace: ollita
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 500Mi
+---
+# API NestJS
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ollita
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Corre antes del backend: crea la carpeta de fotos y espera a MySQL
+      initContainers:
+        - name: esperar-mysql
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /app/uploads/platos
+              until nc -z mysql 3306; do echo "Esperando a MySQL..."; sleep 3; done
+          volumeMounts:
+            - name: fotos
+              mountPath: /app/uploads
+      containers:
+        - name: backend
+          image: proyecto-ollita-de-barro-backend:latest
+          imagePullPolicy: Never # usa la imagen construida en tu PC
+          ports:
+            - containerPort: 3000
+          # Todas las variables de backend/.env (JWT_SECRET, ADMIN_*, MAIL_*...)
+          envFrom:
+            - secretRef:
+                name: backend-env # se crea en el paso 3
+          # Estas reemplazan las del .env solo dentro de Kubernetes
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              value: mysql
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              value: root
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+            - name: DB_NAME
+              value: ollita_de_barro
+            - name: FRONTEND_URL
+              value: http://localhost:8080
+          volumeMounts:
+            - name: fotos
+              mountPath: /app/uploads
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: fotos
+          persistentVolumeClaim:
+            claimName: fotos-platos
+---
+# Abre el backend en http://localhost:3000
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: ollita
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 3000
+      targetPort: 3000

@@ -1,0 +1,36 @@
+# React servido con Nginx
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: ollita
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: proyecto-ollita-de-barro-frontend:latest
+          imagePullPolicy: Never # usa la imagen construida en tu PC
+          ports:
+            - containerPort: 80
+---
+# Abre la pagina en http://localhost:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: ollita
+spec:
+  type: LoadBalancer
+  selector:
+    app: frontend
+  ports:
+    - port: 8080
+      targetPort: 80

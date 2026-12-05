@@ -1,0 +1,69 @@
+# Disco para los datos de MySQL (no se pierden al apagar)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: datos-mysql
+  namespace: ollita
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+# MySQL 8.4 (1 pod)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: ollita
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # apaga el pod viejo antes de crear el nuevo (dos MySQL no pueden usar el mismo disco)
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret # se crea en el paso 3
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: ollita_de_barro
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/mysql
+          # Kubernetes solo le manda trafico cuando MySQL ya responde
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$MYSQL_ROOT_PASSWORD\""]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+      volumes:
+        - name: datos
+          persistentVolumeClaim:
+            claimName: datos-mysql
+---
+# Nombre interno "mysql" para que el backend lo encuentre
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: ollita
+spec:
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306

@@ -1,0 +1,5 @@
+# Carpeta dentro de Kubernetes donde vive todo el proyecto
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ollita
