@@ -167,9 +167,6 @@ El frontend usa una sola variable opcional, `VITE_API_URL` (por defecto `http://
 
 Con el backend encendido, abre http://localhost:3000/docs. Para probar las rutas con candado:
 
-1. Ejecuta `GET /auth/captcha` y pega el valor de `imagen` en la barra de direcciones de otra pestaña para ver las letras.
-2. Ejecuta `POST /auth/login` con tu correo, tu contraseña, el `captchaId` y las letras.
-3. Copia el `accessToken`, pulsa **Authorize** y pégalo.
 
 ## Autor
 

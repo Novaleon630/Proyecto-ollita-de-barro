@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { randomUUID } from 'crypto';
-import { mkdir, unlink, writeFile } from 'fs/promises';
+import { unlink } from 'fs/promises';
 import { basename, join } from 'path';
 import { Repository } from 'typeorm';
 import { CreatePlatoDto } from './create-plato.dto';
@@ -66,24 +65,38 @@ export class PlatosService {
       throw new BadRequestException('Formato no valido. Usa una imagen JPG, PNG o WebP');
     }
 
-    const nombre = `plato-${id}-${randomUUID()}.${extension}`;
-    await mkdir(DIR_FOTOS, { recursive: true });
-    await writeFile(join(DIR_FOTOS, nombre), archivo.buffer);
-
+    // La foto se guarda en la base de datos. El ?v= cambia en cada subida para que
+    // el navegador no muestre la foto vieja guardada en su cache.
     const anterior = plato.imagenUrl;
-    plato.imagenUrl = `${RUTA_PUBLICA_FOTOS}${nombre}`;
+    plato.fotoDatos = archivo.buffer;
+    plato.fotoTipo = extension === 'jpg' ? 'image/jpeg' : `image/${extension}`;
+    plato.imagenUrl = `/platos/${id}/foto?v=${Date.now()}`;
     await this.repo.save(plato);
     await this.borrarArchivo(anterior);
-    return plato;
+    return this.obtener(id);
   }
 
   async quitarFoto(id: number) {
     const plato = await this.obtener(id);
     const anterior = plato.imagenUrl;
     plato.imagenUrl = null;
+    plato.fotoDatos = null;
+    plato.fotoTipo = null;
     await this.repo.save(plato);
     await this.borrarArchivo(anterior);
-    return plato;
+    return this.obtener(id);
+  }
+
+  async obtenerFoto(id: number) {
+    const plato = await this.repo.findOne({
+      where: { id },
+      withDeleted: true, // el admin tambien ve las fotos de los platos eliminados
+      select: { id: true, fotoDatos: true, fotoTipo: true },
+    });
+    if (!plato?.fotoDatos || !plato.fotoTipo) {
+      throw new NotFoundException('El plato no tiene foto');
+    }
+    return { datos: plato.fotoDatos, tipo: plato.fotoTipo };
   }
 
   private detectarExtension(b: Buffer): 'jpg' | 'png' | 'webp' | null {
@@ -100,6 +113,7 @@ export class PlatosService {
     return null;
   }
 
+  // Borra las fotos antiguas que se guardaban en el disco (uploads/platos), si existen.
   private async borrarArchivo(ruta: string | null) {
     if (!ruta || !ruta.startsWith(RUTA_PUBLICA_FOTOS)) return;
     await unlink(join(DIR_FOTOS, basename(ruta))).catch(() => undefined);

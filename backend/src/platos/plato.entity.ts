@@ -40,6 +40,10 @@ export class Plato {
 
   @Column({ type: 'varchar', length: 255, nullable: true }) imagenUrl!: string | null;
 
+  @Column({ type: 'mediumblob', nullable: true, select: false }) fotoDatos!: Buffer | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true, select: false }) fotoTipo!: string | null;
+
   @CreateDateColumn() creadoEn!: Date;
 
   @UpdateDateColumn() actualizadoEn!: Date;

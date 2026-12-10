@@ -7,12 +7,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Res,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
+import type { Response } from 'express';
 import { Admin } from '../auth/roles.guard';
 import { CreatePlatoDto } from './create-plato.dto';
 import { PlatosService } from './platos.service';
@@ -32,6 +34,16 @@ export class PlatosController {
   @Get('admin/todos')
   listarTodos() {
     return this.platosService.listarTodos();
+  }
+
+  // Publica: el navegador la usa en <img src=...> para mostrar la foto del plato
+  @Get(':id/foto')
+  async verFoto(@Param('id', ParseIntPipe) id: number, @Res() res: Response) {
+    const foto = await this.platosService.obtenerFoto(id);
+    res.set('Content-Type', foto.tipo);
+    // La direccion cambia (?v=...) cada vez que se sube otra foto, asi que se puede guardar 1 ano
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.send(foto.datos);
   }
 
   @Get(':id')

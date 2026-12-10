@@ -24,6 +24,13 @@ import { ReportesModule } from './reportes/reportes.module';
         database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
         synchronize: true,
+        ssl:
+          config.get<string>('DB_SSL') === 'true'
+            ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+            : undefined,
+        // TiDB Cloud corta las conexiones que pasan ~5 minutos sin uso.
+        // Asi el backend cierra las conexiones quietas despues de 1 minuto y abre otras nuevas.
+        extra: { maxIdle: 1, idleTimeout: 60000 },
 
       }),
     }),
