@@ -4,7 +4,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import {
   CalendarCheck,
   CalendarDays,
-  ChefHat,
   ClipboardList,
   Home,
   Info,
@@ -53,8 +52,7 @@ const ANIO = new Date().getFullYear()
 
 // Estilo de cada enlace: resaltado cuando es la página actual.
 const claseEnlace = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-    isActive ? 'bg-barro-600 text-white' : 'text-crema-100 hover:bg-white/10'
+  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${isActive ? 'bg-barro-600 text-white' : 'text-crema-100 hover:bg-white/10'
   }`
 
 function ListaEnlaces({ titulo, enlaces }: { titulo?: string; enlaces: Enlace[] }) {
@@ -100,7 +98,7 @@ export default function Layout() {
     >
       <div className="flex items-center justify-between px-5 py-5">
         <Link to="/" className="flex items-center gap-2">
-          <ChefHat className="h-8 w-8 text-maiz-400" />
+          <img src="/favicon.svg" alt="" className="h-9 w-9" />
           <span className="font-serif text-xl font-bold text-crema-50">{RESTAURANTE.nombre}</span>
         </Link>
         <button
@@ -188,7 +186,7 @@ export default function Layout() {
           <MenuIcon className="h-6 w-6" />
         </button>
         <Link to="/" className="flex items-center gap-2">
-          <ChefHat className="h-7 w-7 text-barro-600" />
+          <img src="/favicon.svg" alt="" className="h-8 w-8" />
           <span className="font-serif text-lg font-bold">{RESTAURANTE.nombre}</span>
         </Link>
         {esAdmin ? (
@@ -215,9 +213,8 @@ export default function Layout() {
           className={`absolute inset-0 bg-black/50 transition-opacity ${abierto ? 'opacity-100' : 'opacity-0'}`}
         />
         <aside
-          className={`absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl transition-transform duration-300 ${
-            abierto ? 'translate-x-0' : '-translate-x-full'
-          }`}
+          className={`absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-xl transition-transform duration-300 ${abierto ? 'translate-x-0' : '-translate-x-full'
+            }`}
         >
           {barra}
         </aside>
@@ -233,7 +230,17 @@ export default function Layout() {
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm lg:flex-row lg:items-center lg:justify-between">
             <p className="font-serif text-lg font-semibold">{RESTAURANTE.nombre}</p>
             <p>{RESTAURANTE.lema}</p>
-            <p>La Paz, Bolivia | Pedidos y reservas: {RESTAURANTE.telefono}</p>
+            <p>
+              La Paz, Bolivia | Pedidos y reservas:{' '}
+              {/* whitespace-nowrap: el numero nunca se parte en dos lineas.
+                  tel: en el celular abre la llamada al tocarlo */}
+              <a
+                href={`tel:${RESTAURANTE.telefono.replace(/\s/g, '')}`}
+                className="whitespace-nowrap font-semibold hover:text-maiz-400"
+              >
+                {RESTAURANTE.telefono}
+              </a>
+            </p>
             <p>
               © {ANIO} {RESTAURANTE.nombre}
             </p>
