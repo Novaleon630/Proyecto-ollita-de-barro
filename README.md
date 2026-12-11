@@ -38,26 +38,26 @@ Proyecto de la materia **Tecnologías y Aplicaciones Web (TAW)**.
 
 | # | Requisito | Dónde está |
 |---|---|---|
-| 1 | Objetivo definido | Este README: web de pedidos y reservas de un restaurante |
-| 2 | Menú | Barra lateral de navegación (`frontend/src/components/Layout.tsx`) |
-| 3 | CRUD con eliminación lógica | Platos y reservas (`softDelete`, columna `eliminadoEn`) |
-| 4 | Frontend en React | `frontend/` |
-| 5 | Backend en NestJS | `backend/` |
-| 6 | Validaciones | DTO con class-validator + `ValidationPipe` global, y validaciones en los formularios |
-| 7 | Reporte en PDF | Admin → Reportes → "Descargar PDF" (`GET /reportes/pdf`) |
-| 8 | Gráfico estadístico | Admin → Reportes (ventas por día, platos más vendidos, categorías, estados) |
-| 9 | Contraseña débil, intermedia o fuerte, encriptada | `PasswordMeter.tsx`, `password-strength.ts` y bcrypt |
-| 10 | Login, permisos y CAPTCHA | `auth/` (JWT, `@Admin()`, `captcha.service.ts`) |
-| 11 | 3 intentos y bloqueo temporal | `auth.service.ts` (bloqueo de 15 minutos) |
-| 12 | Recuperar contraseña | "¿Se olvidó la contraseña?" en Ingresar → código de 6 dígitos por correo |
-| 13 | Log de acceso | Tabla `logs_acceso` y pantalla Admin → Bitácora |
+| 1 | Objetivo definido | Web de pedidos para recoger (pago QR) y reservas de mesa del restaurante, con panel de administración. Página de Inicio y este README |
+| 2 | Menú | Barra lateral de navegación que cambia según el rol: visitante, cliente o administrador (`frontend/src/components/Layout.tsx`) |
+| 3 | CRUD con eliminación lógica | Admin → Platos: crear, editar, eliminar y **restaurar**. Platos y mesas usan `softDelete` y la columna `eliminadoEn` (`platos.service.ts`, `reservas.service.ts`) |
+| 4 | Frontend en React | `frontend/`: React 19 + TypeScript + Vite + Tailwind CSS 4 |
+| 5 | Backend en NestJS | `backend/`: módulos `auth`, `users`, `platos`, `pedidos`, `reservas` y `reportes`, con TypeORM y MySQL |
+| 6 | Validaciones | DTO con class-validator + `ValidationPipe` global (`whitelist`, `forbidNonWhitelisted`) y validaciones en los formularios |
+| 7 | Reporte en PDF | Admin → Reportes → "Descargar PDF": reporte de ganancias con pdfkit (`GET /reportes/pdf`, `reportes-pdf.service.ts`) |
+| 8 | Gráfico estadístico | Admin → Reportes: ventas por día, platos más vendidos, ventas por categoría y estado de los pedidos (`components/graficos.tsx`) |
+| 9 | Contraseña débil, intermedia o fuerte, encriptada | Medidor en el registro (`PasswordMeter.tsx`), el backend rechaza las débiles (`password-strength.ts`) y se guardan con bcrypt |
+| 10 | Login, permisos y CAPTCHA | `auth/`: login con JWT, roles cliente y administrador (`@Admin()`, `RolesGuard`, `RutaAdmin`) y CAPTCHA (`captcha.service.ts`) |
+| 11 | 3 intentos y bloqueo temporal | `auth.service.ts`: después de 3 contraseñas incorrectas, la cuenta se bloquea 15 minutos |
+| 12 | Recuperar contraseña | "¿Se olvidó la contraseña?" en Ingresar → código de 6 dígitos por correo, válido por 10 minutos (`recovery.service.ts`) |
+| 13 | Log de acceso | Tabla `logs_acceso` (ingreso y salida, IP, navegador, fecha y hora) y pantalla Admin → Bitácora |
 | 14 | Funciona en el celular | Diseño responsive; en el celular la barra lateral se abre con ☰ |
-| 15 | Documentación de la API | Swagger en `/docs` |
+| 15 | Documentación de la API | Swagger en `/docs` ([ver la API publicada](https://ollita-de-barro-api.onrender.com/docs)) |
 | 16 | GitHub | Este repositorio |
-| 17 | Publicado en un sitio gratuito | _(enlace pendiente)_ |
-| 18 | Docker | _(pendiente)_ |
-| 19 | Kubernetes | _(pendiente)_ |
-| 20 | Agente inteligente (opcional) | _(pendiente)_ |
+| 17 | Publicado en un sitio gratuito | Página: https://ollita-de-barro.vercel.app (Vercel) · API: https://ollita-de-barro-api.onrender.com (Render) · Base de datos: TiDB Cloud (MySQL) |
+| 18 | Docker | `docker-compose.yml` + `backend/Dockerfile` + `frontend/Dockerfile`: `docker compose up -d --build` levanta MySQL, backend y frontend (http://localhost:8080) |
+| 19 | Kubernetes | Carpeta `k8s/` (namespace, MySQL con disco persistente, backend y frontend): `kubectl apply -f k8s/` |
+| 20 | Agente inteligente (opcional) | _(no implementado)_ |
 
 ## Estructura
 
